@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f0f0f0;
+    }
+
+    .calculator {
+      background: #222;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+      width: 300px;
+    }
+
+    .display {
+      background: #000;
+      color: #0f0;
+      font-size: 32px;
+      text-align: right;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .buttons button {
+      padding: 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 5px;
+      background: #333;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .buttons button:hover {
+      background: #444;
+    }
+
+    .buttons button.operator {
+      background: #ff9500;
+    }
+
+    .buttons button.equal {
+      background: #28a745;
+    }
+
+    .buttons button.clear {
+      background: #dc3545;
+    }
+
+    .buttons button.backspace {
+      background: #6c757d;
+    }
+
+    @media (max-width: 360px) {
+      .calculator {
+        width: 90%;
+      }
+
+      .buttons button {
+        padding: 15px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <div class="display" id="display">0</div>
+    <div class="buttons">
+      <button class="clear">C</button>
+      <button class="backspace">⌫</button>
+      <button class="operator">/</button>
+      <button class="operator">*</button>
+
+      <button>7</button>
+      <button>8</button>
+      <button>9</button>
+      <button class="operator">-</button>
+
+      <button>4</button>
+      <button>5</button>
+      <button>6</button>
+      <button class="operator">+</button>
+
+      <button>1</button>
+      <button>2</button>
+      <button>3</button>
+      <button class="equal">=</button>
+
+      <button>0</button>
+      <button>.</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const buttons = document.querySelectorAll('.buttons button');
+    let currentInput = '';
+
+    // Update display
+    function updateDisplay(value) {
+      display.textContent = value || '0';
+    }
+
+    // Handle button click
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        const value = button.textContent;
+
+        if (button.classList.contains('clear')) {
+          currentInput = '';
+          updateDisplay(currentInput);
+        } else if (button.classList.contains('backspace')) {
+          currentInput = currentInput.slice(0, -1);
+          updateDisplay(currentInput);
+        } else if (button.classList.contains('equal')) {
+          try {
+            const result = eval(currentInput);
+            if (!isFinite(result)) throw new Error("Math error");
+            currentInput = result.toString();
+            updateDisplay(currentInput);
+          } catch {
+            updateDisplay('Error');
+            currentInput = '';
+          }
+        } else {
+          currentInput += value;
+          updateDisplay(currentInput);
+        }
+      });
+    });
+
+    // Keyboard support
+    window.addEventListener('keydown', e => {
+      const key = e.key;
+
+      if ((/[\d.+\-*/]/.test(key))) {
+        currentInput += key;
+        updateDisplay(currentInput);
+      } else if (key === 'Enter' || key === '=') {
+        try {
+          const result = eval(currentInput);
+          if (!isFinite(result)) throw new Error("Math error");
+          currentInput = result.toString();
+          updateDisplay(currentInput);
+        } catch {
+          updateDisplay('Error');
+          currentInput = '';
+        }
+      } else if (key === 'Backspace') {
+        currentInput = currentInput.slice(0, -1);
+        updateDisplay(currentInput);
+      } else if (key === 'Escape') {
+        currentInput = '';
+        updateDisplay(currentInput);
+      }
+    });
+  </script>
+</body>
+</html>
